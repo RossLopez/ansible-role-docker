@@ -17,6 +17,14 @@
     state: present
   when: ansible_facts['pkg_mgr'] == 'yum'
 
+# docker-ce accepts "iptables-nft or iptables"; with EPEL enabled, dnf can
+# satisfy it with iptables-legacy, which fails on kernels without legacy tables.
+- name: Install nftables-based iptables
+  ansible.builtin.dnf:
+    name: iptables-nft
+    state: present
+  when: ansible_facts['distribution_major_version'] | int >= 9
+
 - name: Remove old Docker packages if present
   ansible.builtin.package:
     name:
