@@ -81,6 +81,14 @@ jobs:
 
       - name: Run Molecule tests.
         run: |
-          molecule test
+          molecule test --destroy=never
+        env:
+          MOLECULE_DISTRO: ${{ matrix.distro }}
+
+      - name: Show Docker service logs on failure.
+        if: failure()
+        run: |
+          docker exec "instance-${MOLECULE_DISTRO}" systemctl status docker --no-pager || true
+          docker exec "instance-${MOLECULE_DISTRO}" journalctl -u docker --no-pager -n 100 || true
         env:
           MOLECULE_DISTRO: ${{ matrix.distro }}
